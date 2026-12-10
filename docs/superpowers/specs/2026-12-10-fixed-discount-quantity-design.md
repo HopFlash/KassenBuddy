@@ -12,6 +12,9 @@ single cart-wide discounts.
   quantity-increment control.
 - Increasing or decreasing a fixed-amount discount quantity updates the
   discount total by the configured amount per unit.
+- Selecting the same fixed-amount quick discount again increases its quantity,
+  just like the increment control. Selecting a different fixed amount replaces
+  the active discount with one unit.
 - The total discount is capped at the cart subtotal; the payable total cannot
   become negative.
 - The cart count badge represents sale items only and does not count discount
