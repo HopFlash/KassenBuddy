@@ -1,5 +1,16 @@
 # Changelog
 
+## [2026-12-10] – 1.2.1
+
+### Improvements
+
+- Allow fixed-amount discounts to be applied multiple times, including by selecting the same quick discount again.
+- Keep discounts capped at the cart subtotal and exclude discount quantities from the sale-item count.
+
+### Chores
+
+- Bumped the web and Android application versions to 1.2.1 (Android version code 3).
+
 ## [2026-11-13]
 
 ### Features

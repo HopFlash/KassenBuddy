@@ -160,7 +160,7 @@
 						−
 					</button>
 					<span class="w-8 text-center font-mono">{item.quantity}</span>
-					{#if !isDiscount}
+					{#if cart.canIncrement(item)}
 						<button
 							type="button"
 							class="w-8 h-8 rounded-lg bg-surface-light hover:bg-accent/30 text-accent flex items-center justify-center text-lg font-bold transition-colors"

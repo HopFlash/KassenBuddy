@@ -1,9 +1,18 @@
 # KassenBuddy – Release Notes
 
 Hier findest du die wichtigsten Änderungen für den Kassenalltag.
-Die Datumsangaben stammen aus der Git-Historie und sind keine bestätigten
-Veröffentlichungstermine. Version 1.2.0 beschreibt den aktuellen Projektstand;
-eine Veröffentlichung ist nicht bestätigt.
+
+## Version 1.2.1 – 10.12.2026
+
+### Verbesserungen bei festen Rabatten
+
+- Feste Euro-Rabatte lassen sich mehrfach anwenden: Zweimal 3 € ergeben
+  beispielsweise 6 € Rabatt.
+- Ein erneuter Klick auf denselben Schnellrabatt erhöht dessen Menge. Ein
+  anderer Schnellrabatt ersetzt weiterhin den bisherigen.
+- Der Rabatt bleibt auf die Zwischensumme begrenzt. Prozent-Rabatte gelten
+  weiterhin einmalig für den Warenkorb.
+- Rabattpositionen erhöhen nicht mehr den Artikelzähler.
 
 ## Version 1.2.0 – Stand: 13.11.2026
 

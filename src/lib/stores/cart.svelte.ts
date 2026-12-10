@@ -8,6 +8,7 @@ let subtotalValue = $state(0);
 let countValue = $state(0);
 let hasDiscountValue = $state(false);
 let discountValueValue = $state<DiscountValue | null>(null);
+let discountQuantityValue = $state(1);
 
 const DISCOUNT_ID_PREFIX = 'discount:';
 
@@ -51,12 +52,16 @@ function roundToCents(value: number): number {
 	return Math.round(value * 100) / 100;
 }
 
-function calculateDiscountTotal(discount: DiscountValue | null, subtotal: number): number {
+function calculateDiscountTotal(
+	discount: DiscountValue | null,
+	subtotal: number,
+	quantity = 1
+): number {
 	if (!discount || subtotal <= 0) return 0;
 	if (discount.kind === 'percent') {
 		return -roundToCents((subtotal * Math.min(discount.value, 100)) / 100);
 	}
-	return -Math.min(roundToCents(discount.value), subtotal);
+	return -Math.min(roundToCents(discount.value * quantity), subtotal);
 }
 
 function recomputeMeta(): void {
@@ -64,14 +69,18 @@ function recomputeMeta(): void {
 	let count = 0;
 	let hasDiscount = false;
 	let discount: DiscountValue | null = null;
+	let discountQuantity = 1;
 
 	for (const item of items) {
-		count += item.quantity;
 		if (isDiscountProduct(item.product)) {
 			hasDiscount = true;
-			if (!discount) discount = getDiscountValue(item.product);
+			if (!discount) {
+				discount = getDiscountValue(item.product);
+				discountQuantity = item.quantity;
+			}
 			continue;
 		}
+		count += item.quantity;
 		subtotal += item.product.price * item.quantity;
 	}
 
@@ -79,6 +88,7 @@ function recomputeMeta(): void {
 	countValue = count;
 	hasDiscountValue = hasDiscount;
 	discountValueValue = discount;
+	discountQuantityValue = discountQuantity;
 }
 
 function createDiscountProduct(kind: DiscountKind, value: number): Product {
@@ -106,7 +116,7 @@ export const cart = {
 	},
 
 	get discountTotal() {
-		return calculateDiscountTotal(discountValueValue, subtotalValue);
+		return calculateDiscountTotal(discountValueValue, subtotalValue, discountQuantityValue);
 	},
 
 	get hasDiscount() {
@@ -150,13 +160,19 @@ export const cart = {
 		if (!Number.isFinite(amount) || amount <= 0 || roundToCents(amount) !== amount) return false;
 		if (this.subtotal <= 0) return false;
 
-		this.add(createDiscountProduct('amount', amount));
+		const product = createDiscountProduct('amount', amount);
+		if (items.some((item) => item.product.id === product.id)) {
+			this.increment(product.id);
+		} else {
+			this.add(product);
+		}
 		return true;
 	},
 
 	getItemUnitPrice(item: CartItem) {
 		if (!isDiscountProduct(item.product)) return item.product.price;
-		return calculateDiscountTotal(getDiscountValue(item.product), this.subtotal);
+		return calculateDiscountTotal(getDiscountValue(item.product), this.subtotal, item.quantity) /
+			item.quantity;
 	},
 
 	getItemTotal(item: CartItem) {
@@ -165,6 +181,11 @@ export const cart = {
 
 	isDiscountItem(item: CartItem) {
 		return isDiscountProduct(item.product);
+	},
+
+	canIncrement(item: CartItem) {
+		if (!isDiscountProduct(item.product)) return true;
+		return getDiscountValue(item.product)?.kind === 'amount';
 	},
 
 	removeDiscount() {
@@ -179,7 +200,7 @@ export const cart = {
 
 	increment(productId: string) {
 		const item = items.find((i) => i.product.id === productId);
-		if (!item || isDiscountProduct(item.product)) return;
+		if (!item || !this.canIncrement(item)) return;
 		item.quantity++;
 		recomputeMeta();
 	},
